@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow | Gestión de Stock</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-mark">S</div>
+                <div>
+                    <strong>StockFlow</strong>
+                    <span>Gestión de inventario</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <button class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">⌂</span><span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="productos">
+                    <span class="nav-icon">▣</span><span>Productos</span>
+                </button>
+                <button class="nav-item" data-section="proveedores">
+                    <span class="nav-icon">♙</span><span>Proveedores</span>
+                </button>
+                <button class="nav-item" data-section="entradas">
+                    <span class="nav-icon">↓</span><span>Entradas</span>
+                </button>
+                <button class="nav-item" data-section="stock">
+                    <span class="nav-icon">▤</span><span>Stock</span>
+                </button>
+                <button class="nav-item" data-section="lotes">
+                    <span class="nav-icon">◫</span><span>Lotes</span>
+                </button>
+                <button class="nav-item" data-section="alertas">
+                    <span class="nav-icon">!</span><span>Alertas</span></button>
+                <button class="nav-item" data-section="historial">
+                    <span class="nav-icon">◷</span><span>Historial</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-dot"></div>
+                <div>
+                    <strong>API conectada</strong>
+                    <span>localhost:3000</span>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <button class="mobile-menu" id="mobileMenu">☰</button>
+                <div class="breadcrumb">
+                    <span>Gestión de Stock</span>
+                    <b>/</b>
+                    <strong id="pageTitle">Dashboard</strong>
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-btn" id="refreshBtn" title="Actualizar">↻</button>
+                    <div class="user-chip">
+                        <div class="avatar">GS</div>
+                        <div>
+                            <strong>Gestión Stock</strong>
+                            <span>Sistema</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <div id="toast" class="toast"></div>
+
+                <!-- DASHBOARD -->
+                <section class="page-section active" id="section-dashboard">
+                    <div class="page-heading">
+                        <div>
+                            <span class="eyebrow">RESUMEN GENERAL</span>
+                            <h1>Dashboard</h1>
+                            <p>Una vista rápida del estado actual de tu inventario.</p>
+                        </div>
+                        <button class="primary-btn" id="dashboardRefresh">↻ Actualizar datos</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card blue">
+                            <div class="stat-icon">▣</div>
+                            <div><span>Productos</span><strong id="statProductos">—</strong><small>registrados</small></div>
+                        </article>
+                        <article class="stat-card purple">
+                            <div class="stat-icon">▤</div>
+                            <div><span>Stock total</span><strong id="statStock">—</strong><small>unidades</small></div>
+                        </article>
+                        <article class="stat-card orange">
+                            <div class="stat-icon">!</div>
+                            <div><span>Stock bajo</span><strong id="statStockBajo">—</strong><small>requieren atención</small></div>
+                        </article>
+                        <article class="stat-card green">
+                            <div class="stat-icon">$</div>
+                            <div><span>Inventario</span><strong id="statValor">—</strong><small>valor estimado</small></div>
+                        </article>
+                        <article class="stat-card cyan">
+                            <div class="stat-icon">↓</div>
+                            <div><span>Entradas</span><strong id="statEntradas">—</strong><small>registradas</small></div>
+                        </article>
+                        <article class="stat-card red">
+                            <div class="stat-icon">◷</div>
+                            <div><span>Vencimientos</span><strong id="statAlertas">—</strong><small>alertas activas</small></div>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <article class="panel large">
+                            <div class="panel-header">
+                                <div><h2>Últimas entradas</h2><p>Movimientos recientes de mercadería</p></div>
+                                <button class="text-btn" data-section-link="entradas">Ver todas →</button>
+                            </div>
+                            <div id="dashboardEntradas" class="table-wrap"></div>
+                        </article>
+
+                        <article class="panel">
+                            <div class="panel-header">
+                                <div><h2>Stock bajo</h2><p>Productos que necesitan reposición</p></div>
+                                <button class="text-btn" data-section-link="stock">Ver stock →</button>
+                            </div>
+                            <div id="dashboardStockBajo"></div>
+                        </article>
+
+                        <article class="panel">
+                            <div class="panel-header">
+                                <div><h2>Próximos vencimientos</h2><p>Revisá estos lotes</p></div>
+                                <button class="text-btn" data-section-link="alertas">Ver alertas →</button>
+                            </div>
+                            <div id="dashboardVencimientos"></div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- PRODUCTOS -->
+                <section class="page-section" id="section-productos">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">CATÁLOGO</span><h1>Productos</h1><p>Administrá los productos del inventario.</p></div>
+                        <button class="primary-btn" data-open-modal="productoModal">+ Nuevo producto</button>
+                    </div>
+                    <div class="toolbar">
+                        <div class="search-box">⌕ <input id="buscarProductos" placeholder="Buscar producto..."></div>
+                        <button class="secondary-btn" id="reloadProductos">↻ Actualizar</button>
+                    </div>
+                    <article class="panel">
+                        <div id="productosTable" class="table-wrap"></div>
+                    </article>
+                </section>
+
+                <!-- PROVEEDORES -->
+                <section class="page-section" id="section-proveedores">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">ABASTECIMIENTO</span><h1>Proveedores</h1><p>Consultá los proveedores registrados.</p></div>
+                        <button class="primary-btn" data-open-modal="proveedorModal">+ Nuevo proveedor</button>
+                    </div>
+                    <div class="toolbar">
+                        <div class="search-box">⌕ <input id="buscarProveedores" placeholder="Buscar proveedor..."></div>
+                        <button class="secondary-btn" id="reloadProveedores">↻ Actualizar</button>
+                    </div>
+                    <article class="panel"><div id="proveedoresTable" class="table-wrap"></div></article>
+                </section>
+
+                <!-- ENTRADAS -->
+                <section class="page-section" id="section-entradas">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">MOVIMIENTOS</span><h1>Entradas de mercadería</h1><p>Registrá y consultá el ingreso de productos.</p></div>
+                        <button class="primary-btn" data-open-modal="entradaModal">+ Registrar entrada</button>
+                    </div>
+                    <article class="panel"><div id="entradasTable" class="table-wrap"></div></article>
+                </section>
+
+                <!-- STOCK -->
+                <section class="page-section" id="section-stock">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">INVENTARIO</span><h1>Stock</h1><p>Controlá las existencias y detectá faltantes.</p></div>
+                        <button class="secondary-btn" id="reloadStock">↻ Actualizar</button>
+                    </div>
+                    <div class="stock-summary">
+                        <div class="mini-stat"><span>Unidades totales</span><strong id="stockPageTotal">—</strong></div>
+                        <div class="mini-stat warning"><span>Stock bajo</span><strong id="stockPageBajo">—</strong></div>
+                    </div>
+                    <article class="panel"><div id="stockTable" class="table-wrap"></div></article>
+                </section>
+
+                <!-- LOTES -->
+                <section class="page-section" id="section-lotes">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">TRAZABILIDAD</span><h1>Lotes</h1><p>Controlá cantidades y fechas de vencimiento.</p></div>
+                        <button class="secondary-btn" id="reloadLotes">↻ Actualizar</button>
+                    </div>
+                    <article class="panel"><div id="lotesTable" class="table-wrap"></div></article>
+                </section>
+
+                <!-- ALERTAS -->
+                <section class="page-section" id="section-alertas">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">ATENCIÓN</span><h1>Alertas</h1><p>Vencimientos y situaciones que requieren atención.</p></div>
+                        <button class="secondary-btn" id="reloadAlertas">↻ Actualizar</button>
+                    </div>
+                    <div class="alert-banner"><span>!</span><div><strong>Controlá tus vencimientos</strong><p>Los lotes próximos a vencer aparecen destacados automáticamente.</p></div></div>
+                    <article class="panel"><div id="alertasTable" class="table-wrap"></div></article>
+                </section>
+
+                <!-- HISTORIAL -->
+                <section class="page-section" id="section-historial">
+                    <div class="page-heading">
+                        <div><span class="eyebrow">AUDITORÍA</span><h1>Historial</h1><p>Consultá los movimientos registrados en el sistema.</p></div>
+                        <button class="secondary-btn" id="reloadHistorial">↻ Actualizar</button>
+                    </div>
+                    <div class="filters">
+                        <label>Desde<input type="date" id="filtroDesde"></label>
+                        <label>Hasta<input type="date" id="filtroHasta"></label>
+                        <label>Proveedor<input type="number" id="filtroProveedor" placeholder="ID"></label>
+                        <label>Producto<input type="number" id="filtroProducto" placeholder="ID"></label>
+                        <button class="primary-btn" id="aplicarFiltros">Filtrar</button>
+                    </div>
+                    <article class="panel"><div id="historialTable" class="table-wrap"></div></article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO -->
+    <div class="modal" id="productoModal">
+        <div class="modal-card">
+            <div class="modal-header"><div><span class="eyebrow">CATÁLOGO</span><h2>Nuevo producto</h2></div><button class="close-modal">×</button></div>
+            <form id="productoForm" class="form-grid">
+                <label>Nombre<input name="nombre" required></label>
+                <label>Categoría<input name="categoria"></label>
+                <label class="full">Descripción<textarea name="descripcion"></textarea></label>
+                <label>Costo actual<input type="number" name="costo_actual" step="0.01" min="0"></label>
+                <label>Precio de venta<input type="number" name="precio_venta" step="0.01" min="0"></label>
+                <label>Stock mínimo<input type="number" name="stock_minimo" min="0" value="0"></label>
+                <div class="modal-actions full"><button type="button" class="secondary-btn close-modal">Cancelar</button><button class="primary-btn">Guardar producto</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PROVEEDOR -->
+    <div class="modal" id="proveedorModal">
+        <div class="modal-card">
+            <div class="modal-header"><div><span class="eyebrow">ABASTECIMIENTO</span><h2>Nuevo proveedor</h2></div><button class="close-modal">×</button></div>
+            <form id="proveedorForm" class="form-grid">
+                <label>Nombre<input name="nombre" required></label>
+                <label>Teléfono<input name="telefono"></label>
+                <label>Email<input type="email" name="email"></label>
+                <label>Dirección<input name="direccion"></label>
+                <div class="modal-actions full"><button type="button" class="secondary-btn close-modal">Cancelar</button><button class="primary-btn">Guardar proveedor</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ENTRADA -->
+    <div class="modal" id="entradaModal">
+        <div class="modal-card wide">
+            <div class="modal-header"><div><span class="eyebrow">MOVIMIENTO</span><h2>Registrar entrada</h2></div><button class="close-modal">×</button></div>
+            <form id="entradaForm" class="form-grid">
+                <label>Proveedor ID<input type="number" name="proveedor_id" required></label>
+                <label>Observaciones<input name="observaciones"></label>
+                <div class="full info-box">La entrada completa puede incluir varios productos, cantidades, costos, lotes y fechas de vencimiento. El formato enviado se puede adaptar a la estructura exacta de tu endpoint.</div>
+                <div id="entradaItems" class="entry-items full">
+                    <div class="entry-row">
+                        <input type="number" name="producto_id" placeholder="Producto ID" required>
+                        <input type="number" name="cantidad" placeholder="Cantidad" min="1" required>
+                        <input type="number" name="costo_unitario" placeholder="Costo" step="0.01" min="0">
+                        <input name="numero_lote" placeholder="Lote">
+                        <input type="date" name="fecha_vencimiento">
+                    </div>
+                </div>
+                <button type="button" class="secondary-btn full" id="addEntryItem">+ Agregar producto</button>
+                <div class="modal-actions full"><button type="button" class="secondary-btn close-modal">Cancelar</button><button class="primary-btn">Registrar entrada</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
